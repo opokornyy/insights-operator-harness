@@ -14,6 +14,24 @@ A structured workspace for the Insights Operator and all related components, agg
 
 `projects/origin` is the OpenShift `origin` repo, home of the `openshift-tests` binary and the OpenShift Tests Extension (OTE) framework (`pkg/test/extensions`, `docs/test_extensions.md`). It's where external test binaries — including insights-operator's own — get registered as OTE extensions.
 
+### Internal GitLab repos (optional, not submodules)
+
+Some workflows also need these Red Hat internal repos. They are **not** submodules and are gitignored, so the harness stays cloneable without internal network access — clone them by hand into `projects/` when you need them.
+
+| Path | Upstream (gitlab.cee.redhat.com) | What it's for |
+|------|----------------------------------|---------------|
+| `projects/insights-operator-tests` | `ccx/insights-operator-tests` | Integration test suite (Python) for insights-operator and insights-runtime-extractor |
+| `projects/ccx-infra-v2` | `ccx/ccx-infra-v2` | CCX infrastructure manifests. `charts/build-factory/templates/` holds the OpenShift `BuildConfig`s that build the test-suite images pushed to `quay.io/redhatqe` |
+| `projects/ccx-ocp-testlib` | `ccx/ccx-ocp-testlib` | Shared Python test library used by the test suites |
+
+```bash
+git clone git@gitlab.cee.redhat.com:ccx/insights-operator-tests.git projects/insights-operator-tests
+git clone git@gitlab.cee.redhat.com:ccx/ccx-infra-v2.git projects/ccx-infra-v2
+git clone git@gitlab.cee.redhat.com:ccx/ccx-ocp-testlib.git projects/ccx-ocp-testlib
+```
+
+Cutting a release branch for the test suite touches `insights-operator-tests`, `ccx-infra-v2` and `release` together — see the [add-release-branch](.agents/skills/add-release-branch/SKILL.md) skill.
+
 ## Getting started
 
 ```bash
@@ -49,6 +67,7 @@ After editing a config file, run `make update` (from `projects/release`) to rege
 Harness-wide Claude Code skills live under `.agents/skills/` (project-specific
 skills live under `projects/<name>/.claude/skills/`):
 
+- [add-release-branch](.agents/skills/add-release-branch/SKILL.md) — cut a new release branch for the insights-operator test suite when master moves to a new OCP version: prepares the GitLab branch and `.gitlab-ci.yml` change, the `ccx-infra-v2` build-factory version bump, and both openshift/release PRs. Needs `projects/insights-operator-tests` and `projects/ccx-infra-v2` cloned (see above)
 - [prow-failure-investigator](.agents/skills/prow-failure-investigator/SKILL.md) — triage a failed OpenShift Prow CI job for insights-operator / insights-runtime-extractor: flake vs. regression, suspect commit, root cause trace into gatherer code. Requires the [`openshift-ci-mcp`](https://github.com/openshift-eng/openshift-ci-mcp) MCP server to be registered with Claude Code (`claude mcp list` to check); there is no fallback if it's unavailable
 
 ## Links
