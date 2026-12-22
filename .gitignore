@@ -8,3 +8,4 @@ __pycache__/
 # Private GitLab test repos, if cloned inside the harness — never commit these
 projects/insights-operator-tests/
 projects/ccx-ocp-testlib/
+projects/ccx-infra-v2/
